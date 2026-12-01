@@ -1,0 +1,33 @@
+server:
+  address: 127.0.0.1
+  port: ${RAG_PORT:8080}
+  error:
+    include-message: never
+
+spring:
+  datasource:
+    url: ${RAG_DATABASE_URL:jdbc:postgresql://localhost:5432/rag}
+    username: ${RAG_DATABASE_USER:rag}
+    password: ${RAG_DATABASE_PASSWORD:rag-local-dev}
+  ai:
+    mcp:
+      server:
+        name: rest-api-testing-rag
+        version: 0.1.0
+        protocol: STREAMABLE
+        type: SYNC
+        instructions: Search the REST API testing knowledge base and cite the source and section returned by search.
+        capabilities:
+          resource: false
+          prompt: false
+          completion: false
+        streamable-http:
+          mcp-endpoint: /mcp
+        tool-change-notification: false
+
+rag:
+  mcp:
+    token: ${RAG_MCP_TOKEN:}
+  embeddings:
+    url: ${RAG_OLLAMA_URL:http://127.0.0.1:11434}
+    model: ${RAG_OLLAMA_MODEL:bge-m3:latest}
