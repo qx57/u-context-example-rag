@@ -1,0 +1,54 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '4.1.2'
+}
+
+group = 'io.github.qx57'
+version = '0.1.0'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(24)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation platform(org.springframework.boot.gradle.plugin.SpringBootPlugin.BOM_COORDINATES)
+    implementation platform('org.springframework.ai:spring-ai-bom:2.0.2')
+
+    implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+    implementation 'org.springframework.boot:spring-boot-starter-jdbc'
+    implementation 'org.springframework.boot:spring-boot-starter-flyway'
+    implementation 'org.springframework.ai:spring-ai-starter-mcp-server-webmvc'
+    implementation 'org.commonmark:commonmark:0.24.0'
+    runtimeOnly 'org.flywaydb:flyway-database-postgresql'
+    runtimeOnly 'org.postgresql:postgresql'
+
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testImplementation 'org.testcontainers:testcontainers-postgresql'
+    testImplementation 'org.testcontainers:testcontainers-junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+    ['RAG_TEST_OLLAMA_URL', 'RAG_TEST_OLLAMA_MODEL'].each { name ->
+        inputs.property(name, providers.environmentVariable(name).orElse(''))
+    }
+}
+
+tasks.register('syncProjectFiles', Exec) {
+    commandLine 'python3', 'scripts/sync_project_files.py'
+}
+
+tasks.register('checkProjectFiles', Exec) {
+    commandLine 'python3', 'scripts/sync_project_files.py', '--check'
+}
+
+tasks.named('check') {
+    dependsOn tasks.named('checkProjectFiles')
+}
